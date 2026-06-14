@@ -5,7 +5,7 @@ SQLite database with tables for users, daily metrics, score history, and session
 import sqlite3
 from datetime import datetime
 from pathlib import Path
-import health-routine.config
+import config
 
 
 def get_connection():
@@ -48,6 +48,7 @@ def init_database():
             healthy_meals_count INTEGER,
             calories_logged BOOLEAN,
             calories_within_target BOOLEAN,
+            screen_time_minutes INTEGER DEFAULT 0,
             total_score INTEGER,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -109,6 +110,12 @@ def init_database():
         ON login_attempts(username, attempt_time)
     """)
     
+    # Migration: Add screen_time_minutes if it does not exist
+    try:
+        cursor.execute("ALTER TABLE daily_metrics ADD COLUMN screen_time_minutes INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
+
     conn.commit()
     conn.close()
     

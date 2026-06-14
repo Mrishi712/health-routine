@@ -135,14 +135,15 @@ class MetricsRepository:
                 INSERT OR REPLACE INTO daily_metrics 
                 (user_id, date, steps_walked, step_goal, exercise_minutes, 
                  topic_learned, healthy_meals_count, calories_logged, 
-                 calories_within_target, total_score)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 calories_within_target, screen_time_minutes, total_score)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 user_id, metric_date,
                 metrics['steps_walked'], metrics['step_goal'],
                 metrics['exercise_minutes'], metrics['topic_learned'],
                 metrics['healthy_meals_count'], metrics['calories_logged'],
-                metrics['calories_within_target'], total_score
+                metrics['calories_within_target'], metrics.get('screen_time_minutes', 0),
+                total_score
             ))
             
             conn.commit()

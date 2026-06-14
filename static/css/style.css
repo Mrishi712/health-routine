@@ -21,13 +21,14 @@
     --color-learning: #2dd4bf;
     --color-meals: #4ade80;
     --color-calories: #f87171;
+    --color-screen-time: #f43f5e;
     
     --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     
     --shadow-premium: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-    --font-sans: 'Plus Jakarta Sans', sans-serif;
-    --font-display: 'Outfit', sans-serif;
+    --font-sans: -apple-system, 'Segoe UI', system-ui, BlinkMacSystemFont, sans-serif;
+    --font-display: -apple-system, 'Segoe UI', system-ui, BlinkMacSystemFont, sans-serif;
 }
 
 * {
@@ -697,12 +698,14 @@ input[type="number"]:focus {
 .learning-color { color: var(--color-learning); }
 .meals-color { color: var(--color-meals); }
 .calories-color { color: var(--color-calories); }
+.screen-time-color { color: var(--color-screen-time); }
 
 .steps-bg { background-color: var(--color-steps); }
 .exercise-bg { background-color: var(--color-exercise); }
 .learning-bg { background-color: var(--color-learning); }
 .meals-bg { background-color: var(--color-meals); }
 .calories-bg { background-color: var(--color-calories); }
+.screen-time-bg { background-color: var(--color-screen-time); }
 
 .item-progress-bar {
     width: 100%;

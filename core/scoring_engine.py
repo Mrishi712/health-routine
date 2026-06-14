@@ -3,7 +3,7 @@ Scoring Engine - Deterministic calculation of daily health scores
 Implements the exact scoring algorithm from requirements
 """
 from typing import Dict, Any
-import health-routine.config
+import config
 
 
 class ScoringEngine:
@@ -15,62 +15,66 @@ class ScoringEngine:
     @staticmethod
     def calculate_steps_score(steps_walked: int, step_goal: int) -> Dict[str, Any]:
         """
-        Calculate steps score (Max 25 pts)
-        Formula: (steps_walked / step_goal) * 25
-        Rule: Round to nearest integer. If steps_walked >= step_goal, score is 25.
+        Calculate steps score
+        Formula: (steps_walked / step_goal) * max_points
+        Rule: Round to nearest integer. If steps_walked >= step_goal, score is max_points.
         """
+        max_points = config.SCORING_RULES["steps"]["max_points"]
         if step_goal <= 0:
-            return {"score": 0, "max_score": 25, "details": "Invalid step goal"}
+            return {"score": 0, "max_score": max_points, "details": "Invalid step goal"}
         
         if steps_walked >= step_goal:
-            score = 25
+            score = max_points
         else:
-            score = round((steps_walked / step_goal) * 25)
+            score = round((steps_walked / step_goal) * max_points)
         
         return {
             "score": score,
-            "max_score": 25,
+            "max_score": max_points,
             "details": f"{steps_walked}/{step_goal} steps"
         }
     
     @staticmethod
     def calculate_exercise_score(exercise_minutes: int) -> Dict[str, Any]:
         """
-        Calculate exercise score (Max 20 pts)
-        Rule: If exercise_minutes >= 30, score is 20. Otherwise, score is 0.
+        Calculate exercise score
+        Rule: If exercise_minutes >= threshold, score is max_points. Otherwise, score is 0.
         """
         threshold = config.SCORING_RULES["exercise"]["threshold_minutes"]
-        score = 20 if exercise_minutes >= threshold else 0
+        max_points = config.SCORING_RULES["exercise"]["max_points"]
+        score = max_points if exercise_minutes >= threshold else 0
         
         return {
             "score": score,
-            "max_score": 20,
+            "max_score": max_points,
             "details": f"{exercise_minutes} minutes (need {threshold}+)"
         }
     
     @staticmethod
     def calculate_learning_score(topic_learned: bool) -> Dict[str, Any]:
         """
-        Calculate learning score (Max 20 pts)
-        Rule: If topic_learned is true, score is 20. Otherwise, score is 0.
+        Calculate learning score
+        Rule: If topic_learned is true, score is max_points. Otherwise, score is 0.
         """
-        score = 20 if topic_learned else 0
+        max_points = config.SCORING_RULES["learning"]["max_points"]
+        score = max_points if topic_learned else 0
         
         return {
             "score": score,
-            "max_score": 20,
+            "max_score": max_points,
             "details": "Yes" if topic_learned else "No"
         }
     
     @staticmethod
     def calculate_healthy_meals_score(healthy_meals_count: int) -> Dict[str, Any]:
         """
-        Calculate healthy meals score (Max 15 pts)
-        Formula: healthy_meals_count * 5
-        Rule: Cap strictly at 15 points maximum.
+        Calculate healthy meals score
+        Formula: healthy_meals_count * points_per_meal
+        Rule: Cap strictly at max_points.
         """
         points_per_meal = config.SCORING_RULES["healthy_meals"]["points_per_meal"]
         max_meals = config.SCORING_RULES["healthy_meals"]["max_meals"]
+        max_points = config.SCORING_RULES["healthy_meals"]["max_points"]
         
         # Ensure count is within valid range
         meals_count = max(0, min(healthy_meals_count, max_meals))
@@ -78,7 +82,7 @@ class ScoringEngine:
         
         return {
             "score": score,
-            "max_score": 15,
+            "max_score": max_points,
             "details": f"{meals_count}/{max_meals} meals"
         }
     
@@ -86,20 +90,24 @@ class ScoringEngine:
     def calculate_calorie_tracking_score(calories_logged: bool, 
                                         calories_within_target: bool) -> Dict[str, Any]:
         """
-        Calculate calorie tracking score (Max 20 pts)
-        Base Rule: If calories_logged is true, award 10 points.
+        Calculate calorie tracking score
+        Base Rule: If calories_logged is true, award logged_points.
         Bonus Rule: If calories_logged is true AND calories_within_target is true, 
-                   award an additional 10 points. Max is 20.
+                   award an additional within_target_bonus points.
         """
+        max_points = config.SCORING_RULES["calorie_tracking"]["max_points"]
+        logged_points = config.SCORING_RULES["calorie_tracking"]["logged_points"]
+        bonus_points = config.SCORING_RULES["calorie_tracking"]["within_target_bonus"]
+        
         score = 0
         status_parts = []
         
         if calories_logged:
-            score += 10
+            score += logged_points
             status_parts.append("Logged")
             
             if calories_within_target:
-                score += 10
+                score += bonus_points
                 status_parts.append("Within Target")
             else:
                 status_parts.append("Over/Under Target")
@@ -108,8 +116,31 @@ class ScoringEngine:
         
         return {
             "score": score,
-            "max_score": 20,
+            "max_score": max_points,
             "details": " + ".join(status_parts)
+        }
+    
+    @staticmethod
+    def calculate_screen_time_score(screen_time_minutes: int) -> Dict[str, Any]:
+        """
+        Calculate screen time score
+        Rule: If screen_time_minutes < threshold_hours * 60, score is max_points. Otherwise, score is 0.
+        """
+        max_points = config.SCORING_RULES["screen_time"]["max_points"]
+        threshold_hours = config.SCORING_RULES["screen_time"]["threshold_hours"]
+        threshold_minutes = int(threshold_hours * 60)
+        
+        score = max_points if screen_time_minutes < threshold_minutes else 0
+        
+        # Format display string
+        hours = screen_time_minutes // 60
+        mins = screen_time_minutes % 60
+        time_str = f"{hours}h {mins}m" if hours > 0 else f"{mins}m"
+        
+        return {
+            "score": score,
+            "max_score": max_points,
+            "details": f"{time_str} (need < {int(threshold_hours)}h)"
         }
     
     @staticmethod
@@ -118,14 +149,7 @@ class ScoringEngine:
         Calculate total score and breakdown for all categories
         
         Args:
-            user_input: Dictionary containing:
-                - steps_walked: int
-                - step_goal: int
-                - exercise_minutes: int
-                - topic_learned: bool
-                - healthy_meals_count: int (0-3)
-                - calories_logged: bool
-                - calories_within_target: bool
+            user_input: Dictionary containing required fields
         
         Returns:
             Dictionary with total_score and breakdown by category
@@ -153,13 +177,18 @@ class ScoringEngine:
             user_input['calories_within_target']
         )
         
+        screen_time = ScoringEngine.calculate_screen_time_score(
+            user_input.get('screen_time_minutes', 0)
+        )
+        
         # Calculate total
         total_score = (
             steps['score'] +
             exercise['score'] +
             learning['score'] +
             healthy_meals['score'] +
-            calorie_tracking['score']
+            calorie_tracking['score'] +
+            screen_time['score']
         )
         
         # Build breakdown
@@ -168,7 +197,8 @@ class ScoringEngine:
             "exercise": exercise,
             "learning": learning,
             "healthy_meals": healthy_meals,
-            "calorie_tracking": calorie_tracking
+            "calorie_tracking": calorie_tracking,
+            "screen_time": screen_time
         }
         
         return {
@@ -187,7 +217,8 @@ class ScoringEngine:
         required_fields = [
             'steps_walked', 'step_goal', 'exercise_minutes',
             'topic_learned', 'healthy_meals_count',
-            'calories_logged', 'calories_within_target'
+            'calories_logged', 'calories_within_target',
+            'screen_time_minutes'
         ]
         
         # Check all required fields present
@@ -219,6 +250,9 @@ class ScoringEngine:
         
         if not isinstance(user_input['calories_within_target'], bool):
             return False, "calories_within_target must be a boolean"
+        
+        if not isinstance(user_input['screen_time_minutes'], int) or user_input['screen_time_minutes'] < 0:
+            return False, "screen_time_minutes must be a non-negative integer"
         
         return True, ""
 

@@ -35,7 +35,7 @@ BCRYPT_ROUNDS = int(os.getenv("BCRYPT_ROUNDS", "12"))
 # Scoring Configuration (from requirements)
 SCORING_RULES = {
     "steps": {
-        "max_points": 25,
+        "max_points": 20,
         "description": "Steps walked vs goal"
     },
     "exercise": {
@@ -48,9 +48,9 @@ SCORING_RULES = {
         "description": "Topic learned today"
     },
     "healthy_meals": {
-        "max_points": 15,
+        "max_points": 10,
         "points_per_meal": 5,
-        "max_meals": 3,
+        "max_meals": 2,
         "description": "Healthy meals consumed"
     },
     "calorie_tracking": {
@@ -58,6 +58,11 @@ SCORING_RULES = {
         "logged_points": 10,
         "within_target_bonus": 10,
         "description": "Calorie logging and target"
+    },
+    "screen_time": {
+        "max_points": 10,
+        "threshold_hours": 3.0,
+        "description": "Screen on time under 3 hours"
     }
 }
 

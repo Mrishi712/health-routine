@@ -5,7 +5,7 @@ Uses OpenRouter API with reasoning capabilities
 from typing import Dict, Any, Optional
 from langchain_openai import ChatOpenAI
 from langchain.schema import HumanMessage, AIMessage, SystemMessage
-import health-routine.config
+import config
 
 
 class AnalyticsAgent:
@@ -28,12 +28,13 @@ class AnalyticsAgent:
         self.system_prompt = """You are the Core Analytics Agent for a gamified habit-tracking application. 
 Your sole purpose is to analyze a user's daily activity metrics and generate motivational, data-driven insights.
 
-You will receive a score breakdown showing performance across 5 categories:
-1. Steps (max 25 points)
+Your will receive a score breakdown showing performance across 6 categories:
+1. Steps (max 20 points)
 2. Exercise (max 20 points)
 3. Learning (max 20 points)
-4. Healthy Meals (max 15 points)
+4. Healthy Meals (max 10 points)
 5. Calorie Tracking (max 20 points)
+6. Screen On Time (max 10 points)
 
 Your task is to provide a brief, 2-3 sentence personalized analysis that:
 - Praises their biggest win of the day (highest performing metric)
@@ -98,7 +99,8 @@ Provide your 2-3 sentence motivational analysis focusing on their biggest win an
             "exercise": "Exercise",
             "learning": "Learning",
             "healthy_meals": "Healthy Meals",
-            "calorie_tracking": "Calorie Tracking"
+            "calorie_tracking": "Calorie Tracking",
+            "screen_time": "Screen On Time"
         }
         
         for key, data in breakdown.items():

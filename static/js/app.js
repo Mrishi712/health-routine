@@ -30,10 +30,10 @@ function showAlert(message, type = 'info') {
     alertBanner.className = `alert alert-${type}`;
     document.querySelector('.alert-message').innerHTML = message;
     alertBanner.style.display = 'flex';
-    
+
     // Auto scroll to alert
     alertBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    
+
     // Auto hide after 5 seconds if success/info
     if (type !== 'danger') {
         setTimeout(() => {
@@ -49,14 +49,14 @@ function navigateToTab(tabId) {
         tab.classList.add('hidden');
         tab.classList.remove('active');
     });
-    
+
     // Show active tab
     const activeTab = document.getElementById(tabId);
     if (activeTab) {
         activeTab.classList.remove('hidden');
         activeTab.classList.add('active');
     }
-    
+
     // Update nav buttons
     document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.getAttribute('data-tab') === tabId) {
@@ -145,16 +145,16 @@ async function checkAuthStatus() {
     try {
         const response = await fetch('/api/auth/status');
         const data = await response.json();
-        
+
         if (data.logged_in) {
             currentUserId = data.user_id;
             currentUser = data.user;
             document.getElementById('user-display-name').innerText = currentUser.display_name;
-            
+
             // Fill settings profile values
             document.getElementById('settings-display-name').value = currentUser.display_name;
             document.getElementById('settings-step-goal').value = currentUser.default_step_goal;
-            
+
             // UI state
             authTab.classList.add('hidden');
             mainNav.style.display = 'flex';
@@ -177,7 +177,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const username = document.getElementById('login-username').value;
     const pin = document.getElementById('login-pin').value;
-    
+
     try {
         const response = await fetch('/api/auth/login', {
             method: 'POST',
@@ -185,7 +185,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
             body: JSON.stringify({ username, pin })
         });
         const data = await response.json();
-        
+
         if (response.ok) {
             showAlert(data.message, 'success');
             checkAuthStatus();
@@ -205,12 +205,12 @@ document.getElementById('signup-form').addEventListener('submit', async (e) => {
     const step_goal = parseInt(document.getElementById('signup-step-goal').value);
     const pin = document.getElementById('signup-pin').value;
     const confirm_pin = document.getElementById('signup-confirm-pin').value;
-    
+
     if (pin !== confirm_pin) {
         showAlert('PINs do not match.', 'danger');
         return;
     }
-    
+
     try {
         const response = await fetch('/api/auth/register', {
             method: 'POST',
@@ -218,7 +218,7 @@ document.getElementById('signup-form').addEventListener('submit', async (e) => {
             body: JSON.stringify({ username, display_name, step_goal, pin, confirm_pin })
         });
         const data = await response.json();
-        
+
         if (response.ok) {
             showAlert(data.message, 'success');
             checkAuthStatus();
@@ -249,7 +249,7 @@ document.getElementById('profile-settings-form').addEventListener('submit', asyn
     e.preventDefault();
     const display_name = document.getElementById('settings-display-name').value;
     const step_goal = parseInt(document.getElementById('settings-step-goal').value);
-    
+
     try {
         const response = await fetch('/api/settings/update', {
             method: 'POST',
@@ -257,7 +257,7 @@ document.getElementById('profile-settings-form').addEventListener('submit', asyn
             body: JSON.stringify({ display_name, step_goal })
         });
         const data = await response.json();
-        
+
         if (response.ok) {
             showAlert(data.message, 'success');
             checkAuthStatus();
@@ -275,12 +275,12 @@ document.getElementById('change-pin-form').addEventListener('submit', async (e) 
     const old_pin = document.getElementById('settings-old-pin').value;
     const new_pin = document.getElementById('settings-new-pin').value;
     const confirm_new_pin = document.getElementById('settings-confirm-pin').value;
-    
+
     if (new_pin !== confirm_new_pin) {
         showAlert('New PINs do not match.', 'danger');
         return;
     }
-    
+
     try {
         const response = await fetch('/api/settings/change-pin', {
             method: 'POST',
@@ -288,7 +288,7 @@ document.getElementById('change-pin-form').addEventListener('submit', async (e) 
             body: JSON.stringify({ old_pin, new_pin, confirm_new_pin })
         });
         const data = await response.json();
-        
+
         if (response.ok) {
             showAlert(data.message, 'success');
             document.getElementById('change-pin-form').reset();
@@ -303,7 +303,7 @@ document.getElementById('change-pin-form').addEventListener('submit', async (e) 
 // Submit Daily Metrics
 document.getElementById('daily-metrics-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    
+
     const steps = parseInt(document.getElementById('metric-steps-walked').value);
     const step_goal = parseInt(document.getElementById('metric-step-goal').value);
     const exercise = parseInt(document.getElementById('metric-exercise-minutes').value);
@@ -311,7 +311,8 @@ document.getElementById('daily-metrics-form').addEventListener('submit', async (
     const learned = document.getElementById('metric-topic-learned').checked;
     const logged = document.getElementById('metric-calories-logged').checked;
     const within_target = document.getElementById('metric-calories-within-target').checked;
-    
+    const screen_time = parseInt(document.getElementById('metric-screen-time').value);
+
     try {
         const response = await fetch('/api/metrics/submit', {
             method: 'POST',
@@ -323,11 +324,12 @@ document.getElementById('daily-metrics-form').addEventListener('submit', async (
                 meals,
                 learned,
                 logged,
-                within_target
+                within_target,
+                screen_time
             })
         });
         const data = await response.json();
-        
+
         if (response.ok) {
             showAlert('Daily metrics successfully submitted & calculated!', 'success');
             displayDailyReport(data.report_data, data.report_html);
@@ -343,52 +345,65 @@ document.getElementById('daily-metrics-form').addEventListener('submit', async (
 // Display Daily Report in card
 function displayDailyReport(reportData, reportHtml) {
     if (!reportData) return;
-    
+
     document.getElementById('report-placeholder').classList.add('hidden');
     document.getElementById('report-display-container').classList.remove('hidden');
-    
+
     // Score
     document.getElementById('report-total-score').innerText = reportData.total_score;
-    
+
     // Categories Progress and Values
     const breakdown = reportData.breakdown;
     const user_input = reportData.user_input;
-    
+
     // Steps
     const stepsPct = Math.min(100, (breakdown.steps.score / breakdown.steps.max_score) * 100);
     document.getElementById('bar-steps').style.width = `${stepsPct}%`;
     document.getElementById('score-steps').innerText = `${breakdown.steps.score}/${breakdown.steps.max_score}`;
     document.getElementById('desc-steps').innerText = `${user_input.steps_walked.toLocaleString()}/${user_input.step_goal.toLocaleString()} steps`;
-    
+
     // Exercise
     const exercisePct = Math.min(100, (breakdown.exercise.score / breakdown.exercise.max_score) * 100);
     document.getElementById('bar-exercise').style.width = `${exercisePct}%`;
     document.getElementById('score-exercise').innerText = `${breakdown.exercise.score}/${breakdown.exercise.max_score}`;
     document.getElementById('desc-exercise').innerText = `${user_input.exercise_minutes} mins (need 30+)`;
-    
+
     // Learning
     const learningPct = Math.min(100, (breakdown.learning.score / breakdown.learning.max_score) * 100);
     document.getElementById('bar-learning').style.width = `${learningPct}%`;
     document.getElementById('score-learning').innerText = `${breakdown.learning.score}/${breakdown.learning.max_score}`;
     document.getElementById('desc-learning').innerText = user_input.topic_learned ? 'Yes' : 'No';
-    
+
     // Meals
     const mealsPct = Math.min(100, (breakdown.healthy_meals.score / breakdown.healthy_meals.max_score) * 100);
     document.getElementById('bar-meals').style.width = `${mealsPct}%`;
     document.getElementById('score-meals').innerText = `${breakdown.healthy_meals.score}/${breakdown.healthy_meals.max_score}`;
-    document.getElementById('desc-meals').innerText = `${user_input.healthy_meals_count}/3 meals`;
-    
+    document.getElementById('desc-meals').innerText = `${user_input.healthy_meals_count}/2 meals`;
+
     // Calories
     const caloriePct = Math.min(100, (breakdown.calorie_tracking.score / breakdown.calorie_tracking.max_score) * 100);
     document.getElementById('bar-calories').style.width = `${caloriePct}%`;
     document.getElementById('score-calories').innerText = `${breakdown.calorie_tracking.score}/${breakdown.calorie_tracking.max_score}`;
-    
+
     let calStatus = 'Not Logged';
     if (user_input.calories_logged) {
         calStatus = user_input.calories_within_target ? 'Logged / Within Target' : 'Logged / Out of Target';
     }
     document.getElementById('desc-calories').innerText = calStatus;
-    
+
+    // Screen Time
+    if (breakdown.screen_time) {
+        const screenTimePct = Math.min(100, (breakdown.screen_time.score / breakdown.screen_time.max_score) * 100);
+        document.getElementById('bar-screen-time').style.width = `${screenTimePct}%`;
+        document.getElementById('score-screen-time').innerText = `${breakdown.screen_time.score}/${breakdown.screen_time.max_score}`;
+
+        const screenTimeMins = user_input.screen_time_minutes || 0;
+        const stHours = Math.floor(screenTimeMins / 60);
+        const stMins = screenTimeMins % 60;
+        const stTimeStr = stHours > 0 ? `${stHours}h ${stMins}m` : `${stMins}m`;
+        document.getElementById('desc-screen-time').innerText = `${stTimeStr} (need < 3h)`;
+    }
+
     // AI Insights Text
     document.getElementById('report-insights-text').innerHTML = reportData.insights.replace(/\n/g, '<br>');
 }
@@ -398,22 +413,22 @@ async function fetchProgressData() {
     try {
         const response = await fetch('/api/metrics/progress');
         const data = await response.json();
-        
+
         if (!response.ok) {
             console.error('Error fetching progress data:', data.message);
             return;
         }
-        
+
         // Populate stats cards
         const stats = data.stats;
         document.getElementById('stat-days').innerText = stats.total_days;
         document.getElementById('stat-avg').innerText = stats.total_days > 0 ? stats.avg_score.toFixed(1) : '0.0';
         document.getElementById('stat-best').innerText = stats.best_score;
         document.getElementById('stat-worst').innerText = stats.worst_score;
-        
+
         // Render Streak Widget
         renderStreakWidget(data.streak);
-        
+
         // Display today's report if it exists
         if (data.today_report) {
             displayDailyReport(data.today_report, null);
@@ -421,10 +436,10 @@ async function fetchProgressData() {
             document.getElementById('report-placeholder').classList.remove('hidden');
             document.getElementById('report-display-container').classList.add('hidden');
         }
-        
+
         // Draw charts
         renderCharts(data.history, data.breakdown);
-        
+
     } catch (err) {
         console.error('Error loading analytics:', err);
     }
@@ -437,13 +452,13 @@ function renderStreakWidget(streakData) {
         container.innerHTML = '';
         return;
     }
-    
+
     const current = streakData.current_streak;
     const longest = streakData.longest_streak;
-    
+
     let emoji = '💪';
     let message = 'Start your streak today!';
-    
+
     if (current >= 30) {
         emoji = '🔥🔥🔥';
         message = 'Incredible routine!';
@@ -460,13 +475,13 @@ function renderStreakWidget(streakData) {
         emoji = '✨';
         message = 'Keep it up!';
     }
-    
+
     container.innerHTML = `
         <div class="streak-badge-dynamic">
             <span class="streak-fire-icon">${emoji}</span>
             <div class="streak-details">
                 <h4>${current} Day Streak</h4>
-                <p>${message} (Record: ${longest}d)</p>
+                <p>${message} (Record: ${longest} Days)</p>
             </div>
         </div>
     `;
@@ -476,21 +491,21 @@ function renderStreakWidget(streakData) {
 function renderCharts(history, breakdown) {
     // 1. History line chart
     const historyCtx = document.getElementById('historyChart').getContext('2d');
-    
+
     // Reverse history to show chronologically from oldest to newest
     const cronHistory = [...history].reverse();
-    
+
     const labels = cronHistory.map(h => {
         // Format ISO date for readable labels
         const d = new Date(h.date);
         return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     });
     const scores = cronHistory.map(h => h.total_score);
-    
+
     if (historyChart) {
         historyChart.destroy();
     }
-    
+
     historyChart = new Chart(historyCtx, {
         type: 'line',
         data: {
@@ -515,7 +530,7 @@ function renderCharts(history, breakdown) {
                 legend: { display: false },
                 tooltip: {
                     callbacks: {
-                        label: function(context) {
+                        label: function (context) {
                             return ` Score: ${context.parsed.y}/100`;
                         }
                     }
@@ -535,13 +550,13 @@ function renderCharts(history, breakdown) {
             }
         }
     });
-    
+
     // 2. Category radar chart
     const radarCtx = document.getElementById('radarChart').getContext('2d');
-    
-    const categoryLabels = ['Steps', 'Exercise', 'Learning', 'Meals', 'Calorie Track'];
-    let values = [0, 0, 0, 0, 0];
-    
+
+    const categoryLabels = ['Steps', 'Exercise', 'Learning', 'Meals', 'Calorie Track', 'Screen Time'];
+    let values = [0, 0, 0, 0, 0, 0];
+
     if (breakdown && breakdown.length > 0) {
         // Map category performance
         const catMap = {};
@@ -549,20 +564,21 @@ function renderCharts(history, breakdown) {
             const pct = item.max_score > 0 ? (item.score / item.max_score) * 100 : 0;
             catMap[item.category] = pct;
         });
-        
+
         values = [
             catMap['steps'] || 0,
             catMap['exercise'] || 0,
             catMap['learning'] || 0,
             catMap['healthy_meals'] || 0,
-            catMap['calorie_tracking'] || 0
+            catMap['calorie_tracking'] || 0,
+            catMap['screen_time'] || 0
         ];
     }
-    
+
     if (radarChart) {
         radarChart.destroy();
     }
-    
+
     radarChart = new Chart(radarCtx, {
         type: 'radar',
         data: {

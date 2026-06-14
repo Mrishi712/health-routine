@@ -6,7 +6,7 @@ import uuid
 import sqlite3
 from datetime import datetime, timedelta
 from typing import Optional
-import health-routine.config
+import config
 from database.models import get_connection
 from database.repository import UserRepository
 

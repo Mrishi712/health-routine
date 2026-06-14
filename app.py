@@ -174,10 +174,11 @@ def submit_metrics():
     learned = data.get("learned", False)
     logged = data.get("logged", False)
     within_target = data.get("within_target", False)
+    screen_time = data.get("screen_time", 0)
     
     # Sanitize inputs
-    steps, step_goal, exercise, meals = InputValidator.sanitize_inputs(
-        steps, step_goal, exercise, meals
+    steps, step_goal, exercise, meals, screen_time = InputValidator.sanitize_inputs(
+        steps, step_goal, exercise, meals, screen_time
     )
     
     # Build user input
@@ -188,7 +189,8 @@ def submit_metrics():
         "topic_learned": learned,
         "healthy_meals_count": meals,
         "calories_logged": logged,
-        "calories_within_target": within_target
+        "calories_within_target": within_target,
+        "screen_time_minutes": screen_time
     }
     
     # Validate input
@@ -262,7 +264,8 @@ def metrics_progress():
             "topic_learned": bool(today_metrics['topic_learned']),
             "healthy_meals_count": today_metrics['healthy_meals_count'],
             "calories_logged": bool(today_metrics['calories_logged']),
-            "calories_within_target": bool(today_metrics['calories_within_target'])
+            "calories_within_target": bool(today_metrics['calories_within_target']),
+            "screen_time_minutes": today_metrics.get('screen_time_minutes', 0)
         }
         score_data = ScoringEngine.calculate_total_score(user_input)
         

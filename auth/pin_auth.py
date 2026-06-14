@@ -5,7 +5,7 @@ Handles user creation and login with 4-digit PIN
 import bcrypt
 import re
 from typing import Optional, Tuple
-import health-routine.config
+import config
 from database.repository import UserRepository
 
 

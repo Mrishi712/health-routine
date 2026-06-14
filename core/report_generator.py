@@ -40,6 +40,7 @@ class ReportGenerator:
         report += ReportGenerator._format_learning(breakdown['learning'], user_input)
         report += ReportGenerator._format_healthy_meals(breakdown['healthy_meals'], user_input)
         report += ReportGenerator._format_calorie_tracking(breakdown['calorie_tracking'], user_input)
+        report += ReportGenerator._format_screen_time(breakdown.get('screen_time', {'score': 0, 'max_score': 10}), user_input)
         
         # Add AI insights
         report += f"""
@@ -84,7 +85,7 @@ class ReportGenerator:
         max_score = meals_data['max_score']
         count = user_input['healthy_meals_count']
         
-        return f"* **Healthy Meals:** {score}/{max_score} ({count}/3 meals)\n"
+        return f"* **Healthy Meals:** {score}/{max_score} ({count}/2 meals)\n"
     
     @staticmethod
     def _format_calorie_tracking(calorie_data: Dict[str, Any], 
@@ -104,6 +105,19 @@ class ReportGenerator:
             status = "Not Logged"
         
         return f"* **Calorie Tracking:** {score}/{max_score} ({status})\n"
+
+    @staticmethod
+    def _format_screen_time(screen_time_data: Dict[str, Any], user_input: Dict[str, Any]) -> str:
+        """Format screen time section"""
+        score = screen_time_data['score']
+        max_score = screen_time_data['max_score']
+        minutes = user_input.get('screen_time_minutes', 0)
+        
+        hours = minutes // 60
+        mins = minutes % 60
+        time_str = f"{hours}h {mins}m" if hours > 0 else f"{mins}m"
+        
+        return f"* **Screen On Time:** {score}/{max_score} ({time_str})\n"
     
     @staticmethod
     def generate_summary_stats(stats: Dict[str, Any], streak: Dict[str, int]) -> str:

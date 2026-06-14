@@ -62,26 +62,28 @@ class InputValidator:
     
     @staticmethod
     def sanitize_inputs(steps: any, goal: any, exercise: any, 
-                       meals: any) -> Tuple[int, int, int, int]:
+                       meals: any, screen_time: any = 0) -> Tuple[int, int, int, int, int]:
         """
         Sanitize and convert inputs to proper types
-        Returns: (steps, goal, exercise, meals) as integers
+        Returns: (steps, goal, exercise, meals, screen_time) as integers
         """
         try:
             steps = int(float(steps)) if steps else 0
             goal = int(float(goal)) if goal else 10000
             exercise = int(float(exercise)) if exercise else 0
             meals = int(float(meals)) if meals else 0
+            screen_time = int(float(screen_time)) if screen_time else 0
             
             # Clamp values to valid ranges
             steps = max(0, min(steps, 100000))
             goal = max(1, min(goal, 100000))
             exercise = max(0, min(exercise, 1440))
             meals = max(0, min(meals, 3))
+            screen_time = max(0, min(screen_time, 1440))
             
-            return steps, goal, exercise, meals
+            return steps, goal, exercise, meals, screen_time
         except (ValueError, TypeError):
             # Return safe defaults
-            return 0, 10000, 0, 0
+            return 0, 10000, 0, 0, 0
 
 # Made with Bob
