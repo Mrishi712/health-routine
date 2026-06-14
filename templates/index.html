@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏃 Health Routine Tracker</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Navigation Sidebar / Header -->
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon"><i class="fa-solid fa-heart-pulse"></i></span>
+                <h1>HealthRoutine</h1>
+            </div>
+            
+            <nav class="nav-tabs" id="main-nav" style="display: none;">
+                <button class="nav-btn active" data-tab="dashboard-tab">
+                    <i class="fa-solid fa-chart-simple"></i> Dashboard
+                </button>
+                <button class="nav-btn" data-tab="input-tab">
+                    <i class="fa-solid fa-pen-to-square"></i> Log Habits
+                </button>
+                <button class="nav-btn" data-tab="settings-tab">
+                    <i class="fa-solid fa-sliders"></i> Settings
+                </button>
+                <button class="nav-btn btn-logout-nav" id="nav-logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </nav>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- ALERT BANNER -->
+            <div id="alert-banner" class="alert" style="display: none;">
+                <span class="alert-message"></span>
+                <button class="alert-close-btn">&times;</button>
+            </div>
+
+            <!-- AUTHENTICATION TAB -->
+            <section id="auth-tab" class="tab-content active">
+                <div class="auth-card">
+                    <div class="auth-tabs">
+                        <button class="auth-tab-btn active" id="btn-show-login">Login</button>
+                        <button class="auth-tab-btn" id="btn-show-signup">Sign Up</button>
+                    </div>
+
+                    <!-- Login Form -->
+                    <div class="auth-form-container" id="login-form-wrapper">
+                        <h2>Welcome Back</h2>
+                        <p class="auth-subtitle">Log in to track your routine and check insights.</p>
+                        
+                        <form id="login-form">
+                            <div class="form-group">
+                                <label for="login-username"><i class="fa-solid fa-user"></i> Username</label>
+                                <input type="text" id="login-username" placeholder="e.g., johndoe" required autocomplete="username">
+                            </div>
+                            <div class="form-group">
+                                <label for="login-pin"><i class="fa-solid fa-key"></i> 4-Digit PIN</label>
+                                <input type="password" id="login-pin" placeholder="••••" required maxlength="4" pattern="\d{4}" inputmode="numeric">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fa-solid fa-right-to-bracket"></i> Log In
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Sign Up Form -->
+                    <div class="auth-form-container hidden" id="signup-form-wrapper">
+                        <h2>Get Started</h2>
+                        <p class="auth-subtitle">Build healthy habits and earn gamified scores.</p>
+                        
+                        <form id="signup-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="signup-username"><i class="fa-solid fa-user"></i> Username</label>
+                                    <input type="text" id="signup-username" placeholder="Letters/numbers only" required autocomplete="username">
+                                </div>
+                                <div class="form-group">
+                                    <label for="signup-display-name"><i class="fa-solid fa-address-card"></i> Display Name</label>
+                                    <input type="text" id="signup-display-name" placeholder="How should we call you?" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup-step-goal"><i class="fa-solid fa-shoe-prints"></i> Daily Step Goal</label>
+                                <input type="number" id="signup-step-goal" value="10000" min="1000" max="100000" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="signup-pin"><i class="fa-solid fa-key"></i> Choose PIN (4 digits)</label>
+                                    <input type="password" id="signup-pin" placeholder="••••" required maxlength="4" pattern="\d{4}" inputmode="numeric">
+                                </div>
+                                <div class="form-group">
+                                    <label for="signup-confirm-pin"><i class="fa-solid fa-circle-check"></i> Confirm PIN</label>
+                                    <input type="password" id="signup-confirm-pin" placeholder="••••" required maxlength="4" pattern="\d{4}" inputmode="numeric">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fa-solid fa-user-plus"></i> Create Account
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DASHBOARD TAB (Hidden by default, shown when logged in) -->
+            <section id="dashboard-tab" class="tab-content hidden">
+                <div class="dashboard-header">
+                    <div class="welcome-text">
+                        <h2>Hello, <span id="user-display-name">there</span>!</h2>
+                        <p>Here is your routine overview and health score stats.</p>
+                    </div>
+                    <!-- Streak Display Widget -->
+                    <div class="streak-widget-container" id="streak-widget">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="stats-grid" id="stats-summary-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-blue"><i class="fa-solid fa-calendar-days"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Days Tracked</span>
+                            <span class="stat-val" id="stat-days">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-purple"><i class="fa-solid fa-award"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Average Score</span>
+                            <span class="stat-val" id="stat-avg">0.0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-green"><i class="fa-solid fa-circle-up"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Best Score</span>
+                            <span class="stat-val" id="stat-best">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-orange"><i class="fa-solid fa-circle-down"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Lowest Score</span>
+                            <span class="stat-val" id="stat-worst">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Dashboard Content -->
+                <div class="dashboard-content-layout">
+                    <!-- Column Left: Visual Charts -->
+                    <div class="charts-column">
+                        <div class="glass-card chart-card">
+                            <h3><i class="fa-solid fa-chart-line"></i> Score History (30 Days)</h3>
+                            <div class="chart-container">
+                                <canvas id="historyChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="glass-card chart-card">
+                            <h3><i class="fa-solid fa-chart-pie"></i> Category Performance</h3>
+                            <div class="chart-container">
+                                <canvas id="radarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column Right: Today's Report / AI Insights -->
+                    <div class="report-column">
+                        <div class="glass-card report-card" id="today-report-section">
+                            <h3><i class="fa-solid fa-clipboard-list"></i> Today's Report</h3>
+                            <div class="no-report-placeholder" id="report-placeholder">
+                                <i class="fa-solid fa-calendar-plus"></i>
+                                <p>You haven't logged metrics for today yet.</p>
+                                <button class="btn btn-secondary btn-sm" onclick="navigateToTab('input-tab')">Log Habits Now</button>
+                            </div>
+                            
+                            <!-- Dynamic Report Display -->
+                            <div class="report-display hidden" id="report-display-container">
+                                <div class="score-circle-container">
+                                    <div class="score-circle">
+                                        <span class="score-big" id="report-total-score">0</span>
+                                        <span class="score-max">/100</span>
+                                    </div>
+                                    <div class="score-label">Total Score</div>
+                                </div>
+
+                                <div class="breakdown-list">
+                                    <h4>Category Details</h4>
+                                    
+                                    <div class="breakdown-item">
+                                        <div class="item-title">
+                                            <span class="item-icon steps-color"><i class="fa-solid fa-shoe-prints"></i></span>
+                                            <span>Steps Walked</span>
+                                        </div>
+                                        <div class="item-progress-bar">
+                                            <div class="progress-fill steps-bg" id="bar-steps" style="width: 0%;"></div>
+                                        </div>
+                                        <div class="item-values">
+                                            <span class="item-score" id="score-steps">0/25</span>
+                                            <span class="item-desc" id="desc-steps">0/10,000 steps</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="breakdown-item">
+                                        <div class="item-title">
+                                            <span class="item-icon exercise-color"><i class="fa-solid fa-dumbbell"></i></span>
+                                            <span>Exercise Time</span>
+                                        </div>
+                                        <div class="item-progress-bar">
+                                            <div class="progress-fill exercise-bg" id="bar-exercise" style="width: 0%;"></div>
+                                        </div>
+                                        <div class="item-values">
+                                            <span class="item-score" id="score-exercise">0/20</span>
+                                            <span class="item-desc" id="desc-exercise">0 mins (need 30+)</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="breakdown-item">
+                                        <div class="item-title">
+                                            <span class="item-icon learning-color"><i class="fa-solid fa-book-open"></i></span>
+                                            <span>Learning</span>
+                                        </div>
+                                        <div class="item-progress-bar">
+                                            <div class="progress-fill learning-bg" id="bar-learning" style="width: 0%;"></div>
+                                        </div>
+                                        <div class="item-values">
+                                            <span class="item-score" id="score-learning">0/20</span>
+                                            <span class="item-desc" id="desc-learning">No topic learned</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="breakdown-item">
+                                        <div class="item-title">
+                                            <span class="item-icon meals-color"><i class="fa-solid fa-carrot"></i></span>
+                                            <span>Healthy Meals</span>
+                                        </div>
+                                        <div class="item-progress-bar">
+                                            <div class="progress-fill meals-bg" id="bar-meals" style="width: 0%;"></div>
+                                        </div>
+                                        <div class="item-values">
+                                            <span class="item-score" id="score-meals">0/15</span>
+                                            <span class="item-desc" id="desc-meals">0/3 meals</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="breakdown-item">
+                                        <div class="item-title">
+                                            <span class="item-icon calories-color"><i class="fa-solid fa-fire-flame-curved"></i></span>
+                                            <span>Calorie Tracking</span>
+                                        </div>
+                                        <div class="item-progress-bar">
+                                            <div class="progress-fill calories-bg" id="bar-calories" style="width: 0%;"></div>
+                                        </div>
+                                        <div class="item-values">
+                                            <span class="item-score" id="score-calories">0/20</span>
+                                            <span class="item-desc" id="desc-calories">Not Logged</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="report-insights">
+                                    <h4><i class="fa-solid fa-wand-magic-sparkles"></i> AI Health Agent Insights</h4>
+                                    <div class="insights-box">
+                                        <p id="report-insights-text">Generating healthy motivational advice...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LOG HABITS TAB (Daily Input) -->
+            <section id="input-tab" class="tab-content hidden">
+                <div class="glass-card form-container-card">
+                    <h2><i class="fa-solid fa-pen-to-square"></i> Log Daily Health Metrics</h2>
+                    <p class="form-desc">Input your routine details for today. Your performance will determine your daily score out of 100.</p>
+                    
+                    <form id="daily-metrics-form">
+                        <div class="form-grid">
+                            <!-- Card: Physical Activity -->
+                            <div class="form-card-section">
+                                <h3><i class="fa-solid fa-person-running"></i> Physical Activity</h3>
+                                
+                                <div class="form-group">
+                                    <label for="metric-steps-walked">Steps Walked</label>
+                                    <div class="input-with-badge">
+                                        <input type="number" id="metric-steps-walked" min="0" value="0" required>
+                                        <span class="badge">steps</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="metric-step-goal">Step Goal for Today</label>
+                                    <div class="input-with-badge">
+                                        <input type="number" id="metric-step-goal" min="1000" value="10000" required>
+                                        <span class="badge">steps</span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="metric-exercise-minutes">Exercise Duration</label>
+                                    <div class="input-with-badge">
+                                        <input type="number" id="metric-exercise-minutes" min="0" value="0" required>
+                                        <span class="badge">minutes</span>
+                                    </div>
+                                    <span class="input-tip">Earn maximum score for 30+ minutes.</span>
+                                </div>
+                            </div>
+
+                            <!-- Card: Nutrition & Mindset -->
+                            <div class="form-card-section">
+                                <h3><i class="fa-solid fa-brain"></i> Nutrition & Learning</h3>
+
+                                <div class="form-group">
+                                    <label for="metric-healthy-meals">Healthy Meals Eaten</label>
+                                    <div class="meals-slider-container">
+                                        <input type="range" id="metric-healthy-meals" min="0" max="3" value="0" class="meals-slider">
+                                        <div class="slider-labels">
+                                            <span class="slider-val" data-val="0">0</span>
+                                            <span class="slider-val" data-val="1">1</span>
+                                            <span class="slider-val" data-val="2">2</span>
+                                            <span class="slider-val" data-val="3">3</span>
+                                        </div>
+                                    </div>
+                                    <span class="input-tip">Earn 5 points per meal, up to 15 points max.</span>
+                                </div>
+
+                                <div class="form-group checkbox-toggle-group">
+                                    <div class="toggle-control">
+                                        <input type="checkbox" id="metric-topic-learned" class="checkbox-toggle">
+                                        <label for="metric-topic-learned" class="toggle-label"></label>
+                                        <span class="toggle-text">Did you learn a new topic/skill today?</span>
+                                    </div>
+                                    <span class="input-tip">Earn 20 points for keeping your mind sharp!</span>
+                                </div>
+
+                                <div class="divider-line"></div>
+
+                                <div class="form-group checkbox-toggle-group">
+                                    <div class="toggle-control">
+                                        <input type="checkbox" id="metric-calories-logged" class="checkbox-toggle">
+                                        <label for="metric-calories-logged" class="toggle-label"></label>
+                                        <span class="toggle-text">Logged daily calorie intake?</span>
+                                    </div>
+                                    <span class="input-tip">Earn 10 points for calorie logging.</span>
+                                </div>
+
+                                <div class="form-group checkbox-toggle-group" id="calorie-target-wrapper" style="opacity: 0.5; pointer-events: none;">
+                                    <div class="toggle-control">
+                                        <input type="checkbox" id="metric-calories-within-target" class="checkbox-toggle">
+                                        <label for="metric-calories-within-target" class="toggle-label"></label>
+                                        <span class="toggle-text">Calorie intake within target goal?</span>
+                                    </div>
+                                    <span class="input-tip">Earn 10 points bonus for staying within bounds.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary btn-lg btn-icon">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Calculate Daily Score & Insights
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SETTINGS TAB -->
+            <section id="settings-tab" class="tab-content hidden">
+                <div class="settings-grid">
+                    <!-- Box: Profile Settings -->
+                    <div class="glass-card">
+                        <h2><i class="fa-solid fa-circle-user"></i> Update Profile</h2>
+                        <form id="profile-settings-form">
+                            <div class="form-group">
+                                <label for="settings-display-name">Display Name</label>
+                                <input type="text" id="settings-display-name" placeholder="Display Name">
+                            </div>
+                            <div class="form-group">
+                                <label for="settings-step-goal">Default Step Goal</label>
+                                <input type="number" id="settings-step-goal" placeholder="e.g. 10000" min="1000" max="100000">
+                            </div>
+                            <button type="submit" class="btn btn-secondary">
+                                <i class="fa-solid fa-save"></i> Save Profile Settings
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Box: Security Settings -->
+                    <div class="glass-card">
+                        <h2><i class="fa-solid fa-shield-halved"></i> Change Security PIN</h2>
+                        <form id="change-pin-form">
+                            <div class="form-group">
+                                <label for="settings-old-pin">Current 4-Digit PIN</label>
+                                <input type="password" id="settings-old-pin" placeholder="••••" required maxlength="4" pattern="\d{4}" inputmode="numeric">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="settings-new-pin">New 4-Digit PIN</label>
+                                    <input type="password" id="settings-new-pin" placeholder="••••" required maxlength="4" pattern="\d{4}" inputmode="numeric">
+                                </div>
+                                <div class="form-group">
+                                    <label for="settings-confirm-pin">Confirm New PIN</label>
+                                    <input type="password" id="settings-confirm-pin" placeholder="••••" required maxlength="4" pattern="\d{4}" inputmode="numeric">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-secondary">
+                                <i class="fa-solid fa-lock"></i> Update Security PIN
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Danger Zone (Logout) -->
+                <div class="glass-card danger-zone-card">
+                    <div class="danger-info">
+                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Session End</h3>
+                        <p>Logging out will clear your local active session. You will need to enter your PIN again to access your dashboard.</p>
+                    </div>
+                    <button class="btn btn-danger" id="btn-logout-main">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                    </button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- App Logic JS -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
