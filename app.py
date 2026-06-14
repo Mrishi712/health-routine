@@ -43,6 +43,10 @@ def initialize_app():
     
     return True
 
+# Initialize application components on import
+if not initialize_app():
+    print("[ERROR] Application initialization failed")
+
 
 # Helper: Get logged-in user from request cookies
 def get_current_user():
@@ -349,12 +353,6 @@ def settings_change_pin():
 def main():
     """Main application entry point"""
     print("[INFO] Starting Flask Health Routine Tracker...")
-    
-    if not initialize_app():
-        print("[ERROR] Failed to initialize application components")
-        return
-    
-    print(f"[OK] Application initialized successfully")
     print(f"[INFO] Starting server on {config.HOST}:{config.PORT}")
     
     # Run the Flask app
