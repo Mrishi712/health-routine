@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Palettes transcribed from the Stitch design specs:
+ *   :root  -> stitch_vitality_ai_health_tracker/vitalis_ai/DESIGN.md
+ *   .dark  -> stitch_vitality_ai_health_tracker/vitalis_ai_dark/DESIGN.md
+ * Values are space-separated RGB channels so Tailwind's <alpha-value> works.
+ */
+@layer base {
+  :root {
+    --surface: 248 249 255;
+    --surface-dim: 203 219 245;
+    --surface-bright: 248 249 255;
+    --surface-container-lowest: 255 255 255;
+    --surface-container-low: 239 244 255;
+    --surface-container: 229 238 255;
+    --surface-container-high: 220 233 255;
+    --surface-container-highest: 211 228 254;
+    --surface-variant: 211 228 254;
+    --on-surface: 11 28 48;
+    --on-surface-variant: 66 71 84;
+    --inverse-surface: 33 49 69;
+    --inverse-on-surface: 234 241 255;
+    --outline: 114 119 133;
+    --outline-variant: 194 198 214;
+    --surface-tint: 0 90 194;
+    --primary: 0 88 190;
+    --on-primary: 255 255 255;
+    --primary-container: 33 112 228;
+    --on-primary-container: 254 252 255;
+    --inverse-primary: 173 198 255;
+    --secondary: 0 108 73;
+    --on-secondary: 255 255 255;
+    --secondary-container: 108 248 187;
+    --on-secondary-container: 0 113 77;
+    --tertiary: 107 56 212;
+    --on-tertiary: 255 255 255;
+    --tertiary-container: 132 85 239;
+    --on-tertiary-container: 255 251 255;
+    --error: 186 26 26;
+    --on-error: 255 255 255;
+    --error-container: 255 218 214;
+    --on-error-container: 147 0 10;
+    --primary-fixed: 216 226 255;
+    --primary-fixed-dim: 173 198 255;
+    --on-primary-fixed: 0 26 66;
+    --on-primary-fixed-variant: 0 67 149;
+    --secondary-fixed: 111 251 190;
+    --secondary-fixed-dim: 78 222 163;
+    --on-secondary-fixed: 0 33 19;
+    --on-secondary-fixed-variant: 0 82 54;
+    --tertiary-fixed: 233 221 255;
+    --tertiary-fixed-dim: 208 188 255;
+    --on-tertiary-fixed: 35 0 92;
+    --on-tertiary-fixed-variant: 85 22 190;
+    --background: 248 249 255;
+    --on-background: 11 28 48;
+  }
+
+  .dark {
+    --surface: 11 19 38;
+    --surface-dim: 11 19 38;
+    --surface-bright: 49 57 77;
+    --surface-container-lowest: 6 14 32;
+    --surface-container-low: 19 27 46;
+    --surface-container: 23 31 51;
+    --surface-container-high: 34 42 61;
+    --surface-container-highest: 45 52 73;
+    --surface-variant: 45 52 73;
+    --on-surface: 218 226 253;
+    --on-surface-variant: 194 198 214;
+    --inverse-surface: 218 226 253;
+    --inverse-on-surface: 40 48 68;
+    --outline: 140 144 159;
+    --outline-variant: 66 71 84;
+    --surface-tint: 173 198 255;
+    --primary: 173 198 255;
+    --on-primary: 0 46 106;
+    --primary-container: 77 142 255;
+    --on-primary-container: 0 40 93;
+    --inverse-primary: 0 90 194;
+    --secondary: 78 222 163;
+    --on-secondary: 0 56 36;
+    --secondary-container: 0 165 114;
+    --on-secondary-container: 0 49 31;
+    --tertiary: 208 188 255;
+    --on-tertiary: 60 0 145;
+    --tertiary-container: 160 120 255;
+    --on-tertiary-container: 52 0 128;
+    --error: 255 180 171;
+    --on-error: 105 0 5;
+    --error-container: 147 0 10;
+    --on-error-container: 255 218 214;
+    --background: 11 19 38;
+    --on-background: 218 226 253;
+  }
+
+  * {
+    @apply border-outline-variant;
+  }
+
+  body {
+    @apply bg-background text-on-background font-body antialiased;
+  }
+}
+
+@layer components {
+  /* Level 2 elevation: AI insight surfaces float above standard data cards. */
+  .glass-insight {
+    background: rgb(var(--tertiary) / 0.1);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgb(var(--tertiary) / 0.2);
+  }
+
+  .ai-gradient-text {
+    background: linear-gradient(45deg, rgb(var(--tertiary)), rgb(var(--primary)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .ai-button {
+    background: linear-gradient(45deg, rgb(var(--tertiary)), rgb(var(--secondary-fixed-dim)));
+    transition: all 0.3s ease;
+  }
+
+  .ai-button:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgb(var(--tertiary) / 0.3);
+  }
+
+  .card {
+    @apply bg-surface-container border border-outline-variant/30 rounded-xl shadow-card;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-3
+           text-on-surface placeholder:text-outline outline-none transition-all
+           focus:border-primary focus:ring-4 focus:ring-primary/15;
+  }
+
+  .label-caps {
+    @apply font-metric text-label-caps uppercase text-on-surface-variant;
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  user-select: none;
+}
+
+.material-symbols-outlined.filled {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

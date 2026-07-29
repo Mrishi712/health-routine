@@ -1,65 +1,71 @@
-# Environment variables
+# ── Environment variables ─────────────────────────────────────────────
+# Must cover .env.local — that file holds SUPABASE_SERVICE_ROLE_KEY, which
+# bypasses Row Level Security entirely.
 .env
+.env.*
+!.env.example
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
+# ── Dependencies ──────────────────────────────────────────────────────
+node_modules/
+jspm_packages/
+web_modules/
+.pnp
+.pnp.js
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# ── Package manager logs ──────────────────────────────────────────────
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.npm
+.yarn-integrity
+
+# ── Build output ──────────────────────────────────────────────────────
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+build/
+out/
+.next/
+.nuxt/
+.turbo/
+.cache/
+.parcel-cache
+.svelte-kit/
+next-env.d.ts
+*.tsbuildinfo
 
-# Virtual environments
-venv/
-env/
-ENV/
-.venv
+# ── Testing / coverage ────────────────────────────────────────────────
+coverage/
+*.lcov
+.nyc_output/
+.vitest/
 
-# Database
-*.db
-*.db-journal
-*.sqlite
-*.sqlite3
-data/
+# ── Deployment ────────────────────────────────────────────────────────
+.vercel
+.netlify
 
-# IDE
+# ── Supabase ──────────────────────────────────────────────────────────
+.branches
+.temp
+
+# ── Editors ───────────────────────────────────────────────────────────
 .vscode/
+!.vscode/extensions.json
 .idea/
 *.swp
 *.swo
 *~
-.DS_Store
 
-# Logs
+# ── Logs ──────────────────────────────────────────────────────────────
+logs/
 *.log
 
-# Gradio
-gradio_cached_examples/
-flagged/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-
-# OS
+# ── OS ────────────────────────────────────────────────────────────────
+.DS_Store
 Thumbs.db
-
-# Made with Bob
+ehthumbs.db
+Desktop.ini
