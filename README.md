@@ -4,7 +4,7 @@ A health tracker that turns five daily inputs — **steps, sleep, phone/screen t
 
 Built with **Next.js 15** (App Router) · **Supabase** (auth, Postgres, RLS) · **OpenRouter** · **Tailwind CSS** · **TypeScript**.
 
-> **Getting it running:** see **[SETUP.md](SETUP.md)**.
+> **Running it locally:** see **[SETUP.md](SETUP.md)** · **Deploying:** see **[DEPLOY.md](DEPLOY.md)**
 
 ---
 
