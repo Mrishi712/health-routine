@@ -1,5 +1,8 @@
 # Vitalis AI
 
+Access at : https://health-routine-tvmuraleedharan65-5175s-projects.vercel.app/leaderboard
+
+
 A health tracker that turns five daily inputs — **steps, sleep, phone/screen time, calories eaten and calories burned** — into a single auditable 0–100 score, then layers AI coaching, streaks and a global leaderboard on top.
 
 Built with **Next.js 15** (App Router) · **Supabase** (auth, Postgres, RLS) · **OpenRouter** · **Tailwind CSS** · **TypeScript**.
