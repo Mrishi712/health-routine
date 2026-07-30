@@ -25,22 +25,20 @@ Built with **Next.js 15** (App Router) · **Supabase** (auth, Postgres, RLS) · 
 **Dashboard — before you log anything.** The ring is empty, the log form is open by
 default, and Deep Analysis shows the full 2/2 daily allowance.
 
-![Vitalis AI dashboard with no data logged, showing the empty score ring and the metrics log form](docs/screenshots/dashboard-empty.png)
+![Vitalis AI dashboard with no data logged, showing the empty score ring and the metrics log form] ![alt text](image.png)
 
 **Dashboard — after logging.** Score 93, band headline, per-metric point breakdown, and
 AI recommendations naming the actual weak spot.
 
-![Vitalis AI dashboard scoring 93 out of 100, with metric cards and AI daily recommendations](docs/screenshots/dashboard-scored.png)
+![Vitalis AI dashboard scoring, with metric cards and AI daily recommendations](![alt text](image-1.png))
 
 **Community leaderboard.** Weekly points and streaks, with a sticky bar showing your own
 rank even when you're outside the visible page.
 
-![Vitalis AI community leaderboard ranking users by weekly points and streak](docs/screenshots/leaderboard.png)
+![Vitalis AI community leaderboard ranking users by weekly points and streak]![alt text](image-2.png))
 
 **Insights.** Rolling history, with consistency-by-metric bars sorted so the shortest bar
 is the thing worth fixing next.
-
-![Vitalis AI insights page showing average score, best day, streak and consistency-by-metric bars](docs/screenshots/insights.png)
 
 ---
 

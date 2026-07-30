@@ -80,9 +80,22 @@ Add each under **Settings → Environment Variables**, ticking **Production**, *
 | `OPENROUTER_API_KEY` | `sk-or-v1-…` | **Server-only. Never prefix with `NEXT_PUBLIC_`** |
 | `OPENROUTER_MODEL` | e.g. `anthropic/claude-3.5-sonnet` | Optional |
 | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1` | Optional |
-| `NEXT_PUBLIC_SITE_URL` | `https://<your-app>.vercel.app` | **Must not stay `localhost`** |
+| `NEXT_PUBLIC_SITE_URL` | `https://<your-app>.vercel.app` | Cosmetic — see below. No trailing slash |
 
-> `NEXT_PUBLIC_SITE_URL` is a chicken-and-egg: you don't know the domain until after the first deploy. Deploy once, copy the real URL, update the variable, then redeploy.
+> **`NEXT_PUBLIC_SITE_URL` does not affect authentication.** It is used in exactly one
+> place — the `HTTP-Referer` attribution header sent to OpenRouter
+> ([`lib/ai/openrouter.ts`](lib/ai/openrouter.ts)). Getting it wrong only shows a
+> misleading referrer in your OpenRouter dashboard.
+>
+> Auth redirects come from **Supabase's URL Configuration** (step 4), and the
+> email-confirmation callback derives its origin from the incoming request
+> ([`app/auth/callback/route.ts`](app/auth/callback/route.ts)), so it adapts to whatever
+> domain serves it.
+>
+> **Which Vercel URL?** Use the stable production alias, shaped
+> `<project>-<team-slug>.vercel.app`. Do **not** use a URL containing a deployment hash
+> (`<project>-a1b2c3d4-<team>.vercel.app`) — those are pinned to one deployment and go
+> stale on the next push.
 
 Anything prefixed `NEXT_PUBLIC_` is **inlined into the browser bundle**. `OPENROUTER_API_KEY` must never carry that prefix, or you publish your key to every visitor.
 
@@ -92,7 +105,8 @@ Anything prefixed `NEXT_PUBLIC_` is **inlined into the browser bundle**. `OPENRO
 
 ## 4. Point Supabase at your live domain
 
-Auth will not work until you do this. In the Supabase dashboard:
+**This is the step that actually controls auth on the live site** — not the
+`NEXT_PUBLIC_SITE_URL` variable above. In the Supabase dashboard:
 
 **Authentication → URL Configuration**
 
